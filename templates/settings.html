@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>JAAI - Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <style>
+        html, body {
+            overflow: auto !important;
+            height: auto !important;
+            min-height: 100vh;
+        }
+
+        body {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #09090b 0%, #111114 100%);
+        }
+
+        .settings-page {
+            min-height: 100vh;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding: 32px 20px 56px;
+            overscroll-behavior: contain;
+        }
+
+        .settings-shell {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .settings-topbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .settings-topbar h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .settings-topbar p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .settings-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: #191919;
+            color: var(--text-main);
+            text-decoration: none;
+            border: 1px solid var(--border);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .settings-panel {
+            background: #111111;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .settings-panel h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .settings-panel p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .settings-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .field-group input[type="text"],
+        .field-group input[type="url"],
+        .field-group select {
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #171717;
+            color: var(--text-main);
+            padding: 12px 14px;
+            font-size: 14px;
+        }
+
+        .field-group input::placeholder {
+            color: #67717d;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-danger {
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #1f1f1f;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: #2e1317;
+            color: #ff9aa5;
+            border: 1px solid rgba(255, 107, 107, 0.35);
+        }
+
+        .endpoint-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .endpoint-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            align-items: center;
+            padding: 14px 15px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: #171717;
+        }
+
+        .endpoint-details strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .endpoint-url {
+            color: var(--text-muted);
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .endpoint-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .endpoint-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: rgba(37, 99, 235, 0.18);
+            color: #9ec6ff;
+            margin-top: 6px;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 14px 0 0;
+        }
+
+        .toggle-label {
+            font-size: 15px;
+            color: var(--text-main);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch input {
+            appearance: none;
+            width: 48px;
+            height: 26px;
+            border-radius: 999px;
+            background: #252525;
+            position: relative;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .switch input::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s ease;
+        }
+
+        .switch input:checked {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+
+        .switch input:checked::before {
+            transform: translateX(22px);
+        }
+
+        .status-note {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .error-box {
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 107, 107, 0.35);
+            background: rgba(255, 107, 107, 0.08);
+            color: #ffd1d6;
+            padding: 12px 14px;
+            border-radius: 12px;
+        }
+
+        .progress-wrap {
+            margin-top: 14px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #1a1a1a;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        .progress-status {
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="settings-page">
+        <div class="settings-shell">
+            <div class="settings-topbar">
+                <div>
+                    <p class="eyebrow">User settings</p>
+                    <h1>AI endpoint, model & search settings</h1>
+                    <p>Manage Ollama endpoints, install models, choose a default chat model, and control the remaining-search badge.</p>
+                </div>
+                <a href="/" class="settings-back">← Back to chat</a>
+            </div>
+
+            {% if error %}
+            <div class="error-box">{{ error }}</div>
+            {% endif %}
+
+            <div class="settings-grid">
+                <section class="settings-panel">
+                    <h2>Save a new API endpoint</h2>
+                    <p>Enter a friendly name and the base URL for your Ollama-compatible server.</p>
+
+                    <form method="post" action="/settings" class="settings-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="action" value="save_endpoint" />
+
+                        <div class="field-group">
+                            <label for="endpoint_name">Display name</label>
+                            <input id="endpoint_name" name="endpoint_name" type="text" placeholder="My local Ollama" required />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="endpoint_url">Base URL</label>
+                            <input id="endpoint_url" name="endpoint_url" type="url" placeholder="http://127.0.0.1:11434" required />
+                        </div>
+
+                        <button type="submit" class="btn-primary">Save endpoint</button>
+                    </form>
+                </section>
+
+                <section class="settings-panel">
+                    <h2>Current endpoint</h2>
+                    <p>The selected endpoint is what the app uses for model discovery, chat generation, and model downloads.</p>
+
+                    {% if selected_endpoint %}
+                    <div class="endpoint-item">
+                        <div class="endpoint-details">
+                            <strong>{{ selected_endpoint.name }}</strong>
+                            <div class="endpoint-url">{{ selected_endpoint.url }}</div>
+                            <span class="endpoint-tag">Active</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="endpoint-item">
+                        <div class="endpoint-details">
+                            <strong>Default endpoint</strong>
+                            <div class="endpoint-url">{{ default_url }}</div>
+                            <span class="endpoint-tag">Active</span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="toggle-row">
+                        <div>
+                            <div class="toggle-label">Show remaining searches left</div>
+                            <div class="status-note">Toggle this to hide or show the badge in the sidebar.</div>
+                        </div>
+                        <form method="post" action="/settings">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="action" value="toggle_search_limit" />
+                            <label class="switch">
+                                <input type="checkbox" name="show_search_limit" value="on" {% if setting and setting.show_search_limit %}checked{% endif %} onchange="this.form.submit()" />
+                            </label>
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <div class="settings-grid" style="margin-top: 20px;">
+                <section class="settings-panel">
+                    <h2>Install a new Ollama model</h2>
+                    <p>Type the exact Ollama model code, such as <strong>qwen3.5:0.8b</strong>. The download progress will stream live from Ollama.</p>
+
+                    <form id="installModelForm" class="settings-form">
+                        <div class="field-group">
+                            <label for="modelInstallInput">Exact model code</label>
+                            <input id="modelInstallInput" name="model_code" type="text" placeholder="qwen3.5:0.8b" required />
+                        </div>
+                        <button type="submit" class="btn-primary">Install model</button>
+                    </form>
+
+                    <div id="installStatus" class="status-note">Waiting for install request.</div>
+                    <div id="installProgressWrap" class="progress-wrap" hidden>
+                        <div class="progress-track">
+                            <div id="installProgressBar" class="progress-fill"></div>
+                        </div>
+                        <div id="installProgressText" class="progress-status">Waiting...</div>
+                    </div>
+                </section>
+
+                <section class="settings-panel">
+                    <h2>Default model</h2>
+                    <p>Choose which installed model should be selected by default in the chat model picker.</p>
+
+                    <form method="post" action="/settings" class="settings-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="action" value="save_default_model" />
+
+                        <div class="field-group">
+                            <label for="defaultModelSelect">Existing models</label>
+                            <select id="defaultModelSelect" name="default_model" disabled>
+                                <option value="">Loading installed models...</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Save default model</button>
+                    </form>
+                    <div id="defaultModelHint" class="status-note">Loading installed models...</div>
+                </section>
+            </div>
+
+            <section class="settings-panel" style="margin-top: 20px;">
+                <h2>Saved endpoints</h2>
+                <p>Choose a saved endpoint, delete it, or return to the default local server.</p>
+
+                {% if endpoints %}
+                <div class="endpoint-list">
+                    {% for endpoint in endpoints %}
+                    <div class="endpoint-item">
+                        <div class="endpoint-details">
+                            <strong>{{ endpoint.name }}</strong>
+                            <div class="endpoint-url">{{ endpoint.url }}</div>
+                            {% if selected_endpoint and selected_endpoint.id == endpoint.id %}
+                            <span class="endpoint-tag">Selected</span>
+                            {% endif %}
+                        </div>
+                        <div class="endpoint-actions">
+                            <form method="post" action="/settings">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                <input type="hidden" name="action" value="select_endpoint" />
+                                <input type="hidden" name="endpoint_id" value="{{ endpoint.id }}" />
+                                <button type="submit" class="btn-secondary">Use</button>
+                            </form>
+                            <form method="post" action="/settings">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                <input type="hidden" name="action" value="delete_endpoint" />
+                                <input type="hidden" name="endpoint_id" value="{{ endpoint.id }}" />
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="status-note">No saved endpoints yet. Add one above to get started.</div>
+                {% endif %}
+
+                <div style="margin-top: 16px;">
+                    <form method="post" action="/settings">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="action" value="reset_default" />
+                        <button type="submit" class="btn-secondary">Reset to default local endpoint</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const defaultModelSelect = document.getElementById('defaultModelSelect');
+        const defaultModelHint = document.getElementById('defaultModelHint');
+        const installForm = document.getElementById('installModelForm');
+        const installInput = document.getElementById('modelInstallInput');
+        const installButton = installForm.querySelector('button');
+        const installStatus = document.getElementById('installStatus');
+        const installProgressWrap = document.getElementById('installProgressWrap');
+        const installProgressBar = document.getElementById('installProgressBar');
+        const installProgressText = document.getElementById('installProgressText');
+        let activeSource = null;
+
+        function setInstallState(message, percent) {
+            installStatus.textContent = message;
+            installProgressWrap.hidden = false;
+            installProgressText.textContent = message;
+            installProgressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+        }
+
+        async function refreshModels() {
+            try {
+                const [modelsResponse, defaultResponse] = await Promise.all([
+                    fetch('/models'),
+                    fetch('/default_model')
+                ]);
+
+                const models = await modelsResponse.json();
+                const defaultData = await defaultResponse.json();
+
+                defaultModelSelect.innerHTML = '';
+
+                if (!models.length) {
+                    defaultModelSelect.disabled = true;
+                    defaultModelSelect.innerHTML = '<option value="">No models installed</option>';
+                    defaultModelHint.textContent = 'Install a model to make it available in the chat selector.';
+                    return;
+                }
+
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    defaultModelSelect.appendChild(option);
+                });
+
+                defaultModelSelect.disabled = false;
+
+                if (defaultData.model && models.includes(defaultData.model)) {
+                    defaultModelSelect.value = defaultData.model;
+                } else {
+                    defaultModelSelect.value = models[0];
+                }
+
+                defaultModelHint.textContent = 'Choose the model that should be selected by default in the chat picker.';
+            } catch (error) {
+                defaultModelHint.textContent = 'Could not load installed models right now.';
+            }
+        }
+
+        function stopActiveStream() {
+            if (activeSource) {
+                activeSource.close();
+                activeSource = null;
+            }
+        }
+
+        installForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const modelCode = installInput.value.trim();
+
+            if (!modelCode) {
+                return;
+            }
+
+            stopActiveStream();
+            installButton.disabled = true;
+            setInstallState(`Starting download for ${modelCode}...`, 0);
+
+            activeSource = new EventSource(`/ollama/pull/${encodeURIComponent(modelCode)}`);
+
+            activeSource.onmessage = async (event) => {
+                const payload = JSON.parse(event.data);
+                const status = payload.status || 'working';
+                const completed = typeof payload.completed === 'number' ? payload.completed : 0;
+                const total = typeof payload.total === 'number' ? payload.total : 0;
+
+                if (status === 'error') {
+                    setInstallState(payload.message || 'Download failed.', 0);
+                    installButton.disabled = false;
+                    stopActiveStream();
+                    return;
+                }
+
+                if (status === 'success' || status === 'already present' || status === 'already loaded' || status === 'completed') {
+                    setInstallState(`${modelCode} is ready.`, 100);
+                    installButton.disabled = false;
+                    stopActiveStream();
+                    await refreshModels();
+                    return;
+                }
+
+                const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+                setInstallState(`${status} (${completed}/${total})`, percent);
+            };
+
+            activeSource.onerror = async () => {
+                setInstallState('Connection to Ollama was interrupted. Retry the install if needed.', 0);
+                installButton.disabled = false;
+                stopActiveStream();
+                await refreshModels();
+            };
+        });
+
+        refreshModels();
+    </script>
+</body>
+
+</html>

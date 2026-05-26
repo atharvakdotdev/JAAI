@@ -1,0 +1,35 @@
+{
+  "name": "LecrosAI",
+  "short_name": "Lecros",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+
+  "icons": [
+    {
+      "src": "/static/ai1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/ai.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+
+  "screenshots": [
+    {
+      "src": "/static/SCD.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/static/SCM.png",
+      "sizes": "390x844",
+      "type": "image/png"
+    }
+  ]
+}

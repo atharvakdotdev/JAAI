@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*
+env
+instance
+__pycache__
+*.py[cod]
+*.sqlite3
+*.db
+*.log
+.DS_Store
+.vscode/instance/users.db

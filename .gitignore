@@ -1,6 +1,6 @@
 .env
 .env.local
-.env.*
+.env.
 env
 instance
 __pycache__

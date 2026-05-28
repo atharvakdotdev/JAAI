@@ -12,6 +12,7 @@ import base64
 import hashlib
 import secrets
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 
 from serpapi import GoogleSearch
 from flask import Flask, request, redirect, url_for
@@ -22,6 +23,8 @@ from flask_wtf import CSRFProtect
 from cryptography.fernet import Fernet, InvalidToken
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 import tiktoken
+
+load_dotenv(dotenv_path=".env")
 
 DEFAULT_OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "qwen3.5:0.8b")
